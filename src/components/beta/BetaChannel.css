@@ -193,6 +193,44 @@
   transform: translate(-50%, -50%) scale(0.2);
 }
 
+/* ── Clean Navigation Focal-Line Sweep ── */
+.ed-nav-sweep {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--beta-orange), var(--beta-text), transparent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  z-index: 99997;
+  pointer-events: none;
+}
+
+/* ── Floating Project Spec Preview (Desktop Hover Object) ── */
+.ed-work-float-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px;
+  padding: 18px 20px;
+  background: var(--beta-surface-card);
+  border: 1px solid var(--beta-orange);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+  z-index: 9995;
+  opacity: 0;
+  transform: translate(24px, -50%) scale(0.9);
+  will-change: transform, opacity;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ed-work-float-preview {
+    display: none !important;
+  }
+}
+
 @media (hover: none), (pointer: coarse) {
   .ed-cursor-dot,
   .ed-cursor-ring {
@@ -403,6 +441,15 @@
     font-size: clamp(2.05rem, 9.4vw, 3.3rem);
     letter-spacing: -0.055em;
     line-height: 0.92;
+  }
+
+  .infinite-spiral {
+    min-height: 280px;
+  }
+
+  .text-pressure-title {
+    max-width: 100%;
+    overflow: hidden;
   }
 }
 

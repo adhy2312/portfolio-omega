@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { FiArrowUpRight, FiExternalLink, FiGithub } from 'react-icons/fi';
 import { BetaSectionHeading } from '../ui/BetaSectionHeading';
 import { ProjectModal } from '../ui/ProjectModal';
+import ScrambledText from '../ui/ScrambledText';
 import { useSanityQuery } from '../../../hooks/useSanityQuery';
 
 const DEFAULT_PROJECTS = [
@@ -139,6 +140,9 @@ export function BetaEngineering({ embedded = false }) {
   const { data: sanityProjects } = useSanityQuery('*[_type == "project"] | order(order asc)');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedProject, setSelectedProject] = useState(null);
+  const [hoveredProject, setHoveredProject] = useState(null);
+  const floatCardRef = useRef(null);
+  const floatPosRef = useRef({ x: null, y: null, lastX: 0 });
 
   const projects = useMemo(() => {
     if (Array.isArray(sanityProjects) && sanityProjects.length > 0) {
@@ -166,6 +170,33 @@ export function BetaEngineering({ embedded = false }) {
   }, [projects, selectedCategory]);
 
   const listRef = useRef(null);
+
+  const handleListMouseMove = (e) => {
+    if (!floatCardRef.current || !window.matchMedia('(pointer: fine)').matches) return;
+    if (!floatPosRef.current.x) {
+      floatPosRef.current.x = gsap.quickTo(floatCardRef.current, 'left', { duration: 0.28, ease: 'power3.out' });
+      floatPosRef.current.y = gsap.quickTo(floatCardRef.current, 'top', { duration: 0.28, ease: 'power3.out' });
+    }
+    const dx = Math.max(-12, Math.min(12, e.clientX - floatPosRef.current.lastX));
+    floatPosRef.current.lastX = e.clientX;
+    floatPosRef.current.x(e.clientX);
+    floatPosRef.current.y(e.clientY);
+    gsap.to(floatCardRef.current, { rotation: dx * 0.35, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+  };
+
+  const showFloatPreview = (project) => {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    setHoveredProject(project);
+    if (floatCardRef.current) {
+      gsap.to(floatCardRef.current, { opacity: 1, scale: 1, duration: 0.22, ease: 'power3.out', overwrite: 'auto' });
+    }
+  };
+
+  const hideFloatPreview = () => {
+    if (floatCardRef.current) {
+      gsap.to(floatCardRef.current, { opacity: 0, scale: 0.9, duration: 0.18, ease: 'power2.in', overwrite: 'auto' });
+    }
+  };
 
   useLayoutEffect(() => {
     if (!listRef.current) return;
@@ -238,13 +269,19 @@ export function BetaEngineering({ embedded = false }) {
         </div>
 
         {/* Brutalist Editorial Index Rows */}
-        <div ref={listRef} style={{ borderTop: '1px solid var(--beta-surface-border)' }}>
+        <div
+          ref={listRef}
+          onMouseMove={handleListMouseMove}
+          onMouseLeave={hideFloatPreview}
+          style={{ borderTop: '1px solid var(--beta-surface-border)' }}
+        >
           {filtered.map((project) => (
             <article
               key={project.id}
               className="ed-work-row"
               onClick={() => setSelectedProject(project)}
               onMouseEnter={(e) => {
+                showFloatPreview(project);
                 const arrowBtn = e.currentTarget.querySelector('.ed-work-arrow');
                 if (arrowBtn) gsap.to(arrowBtn, { rotate: 45, scale: 1.12, borderColor: 'var(--beta-orange)', color: 'var(--beta-orange)', duration: 0.3, ease: 'back.out(2)', overwrite: 'auto' });
               }}
@@ -270,7 +307,15 @@ export function BetaEngineering({ embedded = false }) {
               </h3>
 
               <div>
-                <p
+                <ScrambledText
+                  effect="scramble"
+                  radius={100}
+                  duration={1.2}
+                  speed={0.5}
+                  scrambleChars=".:"
+                  scrambleColor="var(--beta-orange)"
+                  clickBurst
+                  intro
                   style={{
                     fontFamily: 'var(--font-body)',
                     fontSize: '0.96rem',
@@ -280,7 +325,7 @@ export function BetaEngineering({ embedded = false }) {
                   }}
                 >
                   {project.overview}
-                </p>
+                </ScrambledText>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                   {(project.technologies || []).slice(0, 4).map((tech) => (
                     <span
@@ -349,6 +394,22 @@ export function BetaEngineering({ embedded = false }) {
             </article>
           ))}
         </div>
+
+      <div ref={floatCardRef} className="ed-work-float-preview" aria-hidden="true">
+        {hoveredProject && (
+          <>
+            <span className="beta-mono-label" style={{ color: 'var(--beta-orange)', display: 'block', marginBottom: '6px' }}>
+              {`${hoveredProject.number} // ${hoveredProject.status}`}
+            </span>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', fontWeight: 800, color: 'var(--beta-text)', lineHeight: 1.15, marginBottom: '6px' }}>
+              {hoveredProject.title}
+            </div>
+            <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem', color: 'var(--beta-text-dim)', lineHeight: 1.45 }}>
+              {hoveredProject.tagline}
+            </div>
+          </>
+        )}
+      </div>
 
       {selectedProject && (
         <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />

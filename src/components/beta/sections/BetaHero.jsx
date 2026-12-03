@@ -4,6 +4,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSanityQuery } from '../../../hooks/useSanityQuery';
 import { useSiteMode } from '../../../contexts/SiteModeContext';
+import HoloMosaic from '../ui/HoloMosaic';
+import ScrambledText from '../ui/ScrambledText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,7 +34,7 @@ const ARCHITECTURAL_SHAPES = [
 const STRETCHED_GLYPH =
   'M12,12 C40,12 60,12 88,12 C88,40 88,60 88,88 C60,88 40,88 12,88 C12,60 12,40 12,12 Z';
 
-export function BetaHero({ onOpenSection }) {
+export function BetaHero({ onOpenSection, isLightMode = false }) {
   const { data: heroData } = useSanityQuery('*[_type == "hero"][0]');
   const { t } = useSiteMode();
 
@@ -229,19 +231,51 @@ export function BetaHero({ onOpenSection }) {
   }, []);
 
   const handleCharEnter = (e) => {
-    gsap.to(e.currentTarget, {
-      y: -6,
-      duration: 0.22,
-      ease: 'power2.out',
-      overwrite: 'auto'
+    const target = e.currentTarget;
+    const lineEl = target.closest('.ed-hero-line-wrap');
+    const chars = Array.from(lineEl?.querySelectorAll('.ed-hero-char') || []);
+    const idx = chars.indexOf(target);
+
+    chars.forEach((el, i) => {
+      const dist = Math.abs(i - idx);
+      if (dist === 0) {
+        gsap.to(el, {
+          y: -16,
+          scale: 1.12,
+          rotateZ: -4,
+          duration: 0.28,
+          ease: 'back.out(2.2)',
+          overwrite: 'auto'
+        });
+      } else if (dist === 1) {
+        gsap.to(el, {
+          y: -8,
+          scale: 1.04,
+          rotateZ: i < idx ? -2 : 2,
+          duration: 0.3,
+          ease: 'power3.out',
+          overwrite: 'auto'
+        });
+      } else if (dist === 2) {
+        gsap.to(el, {
+          y: -3,
+          duration: 0.32,
+          ease: 'power2.out',
+          overwrite: 'auto'
+        });
+      }
     });
   };
 
   const handleCharLeave = (e) => {
-    gsap.to(e.currentTarget, {
+    const lineEl = e.currentTarget.closest('.ed-hero-line-wrap');
+    const chars = Array.from(lineEl?.querySelectorAll('.ed-hero-char') || []);
+    gsap.to(chars, {
       y: 0,
-      duration: 0.35,
-      ease: 'power3.out',
+      scale: 1,
+      rotateZ: 0,
+      duration: 0.6,
+      ease: 'elastic.out(1, 0.42)',
       overwrite: 'auto'
     });
   };
@@ -310,7 +344,41 @@ export function BetaHero({ onOpenSection }) {
         overflowY: 'visible'
       }}
     >
-      <div className="beta-container">
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          overflow: 'hidden'
+        }}
+      >
+        <HoloMosaic
+          color={isLightMode ? '#f5f3ec' : '#0b0c0b'}
+          metalColor={isLightMode ? '#c93b00' : '#ff551a'}
+          spectrum="warm"
+          tileSize={1}
+          gap={0.08}
+          scatter={0.3}
+          tilt={0.35}
+          saturation={0.1}
+          intensity={1.25}
+          ripple={0.6}
+          glitter={0.85}
+          sheen={0.8}
+          grain={0.08}
+          speed={0.5}
+          fade={0.35}
+          opacity={isLightMode ? 0.2 : 0.26}
+          lightMode={isLightMode}
+          intro={true}
+          mouseInteraction={true}
+          flipOnClick={true}
+          dpr={typeof window !== 'undefined' && window.innerWidth <= 768 ? 1 : 1.25}
+        />
+      </div>
+      <div className="beta-container" style={{ position: 'relative', zIndex: 1 }}>
         <div className="ed-hero-stage">
           {/* Top Technical Annotation */}
           <div
@@ -336,10 +404,11 @@ export function BetaHero({ onOpenSection }) {
             <h1 className="beta-display-hero" aria-label={name}>
               <span
                 ref={line1Ref}
+                className="ed-hero-line-wrap"
                 style={{
                   display: 'block',
                   whiteSpace: 'nowrap',
-                  overflow: 'hidden',
+                  overflow: 'visible',
                   paddingBottom: '0.06em'
                 }}
               >
@@ -347,7 +416,7 @@ export function BetaHero({ onOpenSection }) {
               </span>
               <span
                 ref={line2Ref}
-                className="beta-accent-word"
+                className="beta-accent-word ed-hero-line-wrap"
                 style={{
                   display: 'block',
                   whiteSpace: 'nowrap',
@@ -382,34 +451,48 @@ export function BetaHero({ onOpenSection }) {
             }}
           >
             <div>
-              <p
+              <ScrambledText
+                effect="scramble"
+                radius={90}
+                duration={1.0}
+                speed={0.5}
+                scrambleChars=".:"
+                scrambleColor="var(--beta-orange)"
+                clickBurst
+                intro
                 style={{
                   fontFamily: 'var(--font-accent)',
                   fontSize: '0.72rem',
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
                   color: 'var(--beta-text-muted)',
-                  margin: 0,
                   lineHeight: 1.7
                 }}
               >
                 {role}
-              </p>
+              </ScrambledText>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <p
+              <ScrambledText
+                effect="scramble"
+                radius={100}
+                duration={1.2}
+                speed={0.5}
+                scrambleChars=".:"
+                scrambleColor="var(--beta-orange)"
+                clickBurst
+                intro
                 style={{
                   fontFamily: 'var(--font-body)',
                   fontSize: 'clamp(0.95rem, 1.15vw, 1.08rem)',
                   lineHeight: 1.6,
-                  margin: 0,
                   maxWidth: '460px',
                   color: 'var(--beta-text-dim)'
                 }}
               >
                 {bio}
-              </p>
+              </ScrambledText>
 
               <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'center' }}>
                 <button

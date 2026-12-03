@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FiDownload, FiMapPin } from 'react-icons/fi';
 import { BetaSectionHeading } from '../ui/BetaSectionHeading';
+import ScrambledText from '../ui/ScrambledText';
 import { useSanityQuery } from '../../../hooks/useSanityQuery';
 import { useSiteMode } from '../../../contexts/SiteModeContext';
 import { urlFor } from '../../../sanity';
@@ -296,18 +297,25 @@ export function BetaAbout({ embedded = false }) {
           <div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', marginBottom: '32px' }}>
               {bioParagraphs.map((para, i) => (
-                <p
+                <ScrambledText
                   key={i}
                   className="ed-about-para"
+                  effect="scramble"
+                  radius={100}
+                  duration={1.2}
+                  speed={0.5}
+                  scrambleChars=".:"
+                  scrambleColor="var(--beta-orange)"
+                  clickBurst
+                  intro
                   style={{
                     fontSize: i === 0 ? 'clamp(1.08rem, 1.5vw, 1.28rem)' : '0.98rem',
                     color: i === 0 ? 'var(--beta-text)' : 'var(--beta-text-dim)',
-                    lineHeight: 1.75,
-                    margin: 0
+                    lineHeight: 1.75
                   }}
                 >
                   {para}
-                </p>
+                </ScrambledText>
               ))}
             </div>
 

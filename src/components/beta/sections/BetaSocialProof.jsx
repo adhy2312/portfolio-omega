@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState, useEffect } from 'react';
 import gsap from 'gsap';
 import { BetaSectionHeading } from '../ui/BetaSectionHeading';
 import { BetaInfiniteCardDeck } from '../ui/BetaInfiniteCardDeck';
+import ScrambledText from '../ui/ScrambledText';
 import { useSanityQuery } from '../../../hooks/useSanityQuery';
 import { urlFor } from '../../../sanity';
 
@@ -31,6 +32,12 @@ const DEFAULT_TESTIMONIALS = [
     name: 'Sherry Varghese George',
     designation: 'Faculty Coordinator, FRAMES MBCET | Asst. Professor, ECE',
     quote: 'Adhithya is a member of our FRAMES – MBCET Photography Club and deserves special appreciation for his outstanding work during the coverage of institutional events. His sharp compositions, mastery of lighting, and ability to capture the moment were top-notch. Add to that his reliability, and you have someone every team would want behind the camera.',
+    stars: 5
+  },
+  {
+    name: 'Krishna Prasanth',
+    designation: 'ML Engineer, Quantiphi',
+    quote: 'Adhithya is someone who genuinely enjoys what he does and brings positive energy to the team. His willingness to take up any responsibility and ability to make high-pressure situations feel easier make him truly dependable.',
     stars: 5
   }
 ];
@@ -170,9 +177,19 @@ export function BetaSocialProof({ embedded = false }) {
             >
               {ach.title}
             </h3>
-            <p style={{ fontSize: '0.86rem', color: 'var(--beta-text-dim)', lineHeight: 1.6, margin: 0 }}>
+            <ScrambledText
+              effect="scramble"
+              radius={100}
+              duration={1.2}
+              speed={0.5}
+              scrambleChars=".:"
+              scrambleColor="var(--beta-orange)"
+              clickBurst
+              intro
+              style={{ fontSize: '0.86rem', color: 'var(--beta-text-dim)', lineHeight: 1.6 }}
+            >
               {ach.desc}
-            </p>
+            </ScrambledText>
           </div>
         ))}
       </div>
@@ -342,20 +359,27 @@ export function BetaSocialProof({ embedded = false }) {
                 <div style={{ color: 'var(--beta-orange)', fontSize: '0.86rem', marginBottom: '10px', letterSpacing: '2px', flexShrink: 0 }}>
                   {'★'.repeat(item.stars || 5)}
                 </div>
-                <p
+                <ScrambledText
+                  effect="scramble"
+                  radius={95}
+                  duration={1.1}
+                  speed={0.5}
+                  scrambleChars=".:"
+                  scrambleColor="var(--beta-orange)"
+                  clickBurst
+                  intro
                   style={{
                     fontSize: 'clamp(0.8rem, 2.3vw, 0.86rem)',
                     color: 'var(--beta-text-dim)',
                     lineHeight: 1.52,
-                    margin: 0,
                     display: '-webkit-box',
                     WebkitLineClamp: 7,
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden'
                   }}
                 >
-                  "{item.quote}"
-                </p>
+                  {`"${item.quote}"`}
+                </ScrambledText>
               </div>
 
               <div style={{ borderTop: '1px solid var(--beta-surface-border)', paddingTop: '12px', flexShrink: 0 }}>

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { BetaSectionHeading } from '../ui/BetaSectionHeading';
+import ScrambledText from '../ui/ScrambledText';
 import { useSanityQuery } from '../../../hooks/useSanityQuery';
 import { urlFor } from '../../../sanity';
 
@@ -206,16 +207,23 @@ export function BetaExperience({ embedded = false }) {
                         </span>
                       </div>
                       {r.description && (
-                        <p
+                        <ScrambledText
+                          effect="scramble"
+                          radius={100}
+                          duration={1.2}
+                          speed={0.5}
+                          scrambleChars=".:"
+                          scrambleColor="var(--beta-orange)"
+                          clickBurst
+                          intro
                           style={{
                             fontSize: '0.92rem',
                             color: 'var(--beta-text-dim)',
-                            lineHeight: 1.7,
-                            margin: 0
+                            lineHeight: 1.7
                           }}
                         >
                           {r.description}
-                        </p>
+                        </ScrambledText>
                       )}
                     </div>
                   ))}

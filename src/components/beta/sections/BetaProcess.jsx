@@ -1,5 +1,6 @@
 import React from 'react';
 import { HOW_A_PROJECT_RUNS } from '../data/betaData';
+import ScrambledText from '../ui/ScrambledText';
 
 export function BetaProcess({ embedded = false }) {
   const body = (
@@ -76,17 +77,24 @@ export function BetaProcess({ embedded = false }) {
                 <span className="beta-accent-word">isn't good engineering.</span>
               </h2>
 
-              <p
+              <ScrambledText
+                effect="scramble"
+                radius={100}
+                duration={1.2}
+                speed={0.5}
+                scrambleChars=".:"
+                scrambleColor="var(--beta-orange)"
+                clickBurst
+                intro
                 style={{
                   fontSize: 'clamp(1rem, 1.4vw, 1.25rem)',
                   color: 'var(--beta-text-dim)',
                   lineHeight: 1.7,
-                  maxWidth: '780px',
-                  margin: 0
+                  maxWidth: '780px'
                 }}
               >
                 Most digital systems are conceptualized by one team, coded by another, and photographed by a third, and you can always see the seams where they meet. I lay out the PCBs, architect the distributed backend, build the frontend interfaces, and direct the visual photography. Every detail is intentional, resilient, and built to stand apart.
-              </p>
+              </ScrambledText>
             </div>
           </div>
         </div>
@@ -195,16 +203,23 @@ export function BetaProcess({ embedded = false }) {
                     {step.headline}
                   </h3>
 
-                  <p
+                  <ScrambledText
+                    effect="scramble"
+                    radius={100}
+                    duration={1.2}
+                    speed={0.5}
+                    scrambleChars=".:"
+                    scrambleColor="var(--beta-orange)"
+                    clickBurst
+                    intro
                     style={{
                       fontSize: '0.92rem',
                       color: 'var(--beta-text-dim)',
-                      lineHeight: 1.65,
-                      margin: 0
+                      lineHeight: 1.65
                     }}
                   >
                     {step.text}
-                  </p>
+                  </ScrambledText>
                 </div>
               </div>
             ))}

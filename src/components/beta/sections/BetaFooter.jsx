@@ -3,6 +3,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FiArrowUp, FiX, FiCopy, FiCheck } from 'react-icons/fi';
 import { CREATOR_PROFILE } from '../data/betaData';
+import HoloMosaic from '../ui/HoloMosaic';
+import TextPressure from '../ui/TextPressure';
+import ScrambledText from '../ui/ScrambledText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,18 +15,6 @@ const LEGAL_TABS = [
   { id: 'cookies', label: 'COOKIES' },
   { id: 'a11y', label: 'ACCESSIBILITY' },
   { id: 'disclaimer', label: 'DISCLAIMER' }
-];
-
-const WORDMARK_CHARS = [
-  { ch: 'A', accent: false },
-  { ch: 'D', accent: false },
-  { ch: 'H', accent: false },
-  { ch: 'Y', accent: false },
-  { ch: '.', accent: true },
-  { ch: 'T', accent: true },
-  { ch: 'E', accent: true },
-  { ch: 'C', accent: true },
-  { ch: 'H', accent: true }
 ];
 
 const MARQUEE_ITEMS = [
@@ -39,7 +30,6 @@ export function BetaFooter({ onSelectSection }) {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const footerRef = useRef(null);
-  const charRefs = useRef([]);
   const marqueeTrackRef = useRef(null);
   const marqueeTweenRef = useRef(null);
   const backTopRef = useRef(null);
@@ -71,25 +61,6 @@ export function BetaFooter({ onSelectSection }) {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      // 1. Clean Masked Rise for ADHY.TECH wordmark
-      gsap.fromTo(
-        '.beta-footer-char',
-        { yPercent: 105, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.7,
-          stagger: 0.025,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: 'top 86%',
-            once: true
-          }
-        }
-      );
-
       // 2. Hairline Rule Draw across dividers
       gsap.fromTo(
         '.beta-footer-rule',
@@ -167,29 +138,6 @@ export function BetaFooter({ onSelectSection }) {
     return () => ctx.revert();
   }, []);
 
-  // Subtle restrained GSAP hover + kinetic tracking breath on ADHY.TECH
-  const handleWordmarkHover = (hoverIdx) => {
-    const el = charRefs.current[hoverIdx];
-    if (el) {
-      gsap.to(el, { y: -5, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
-    }
-    if (footerRef.current) {
-      const h2 = footerRef.current.querySelector('.beta-footer-wordmark');
-      if (h2) gsap.to(h2, { letterSpacing: '0.005em', duration: 0.45, ease: 'power3.out', overwrite: 'auto' });
-    }
-  };
-
-  const handleWordmarkLeave = () => {
-    charRefs.current.forEach((el) => {
-      if (!el) return;
-      gsap.to(el, { y: 0, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
-    });
-    if (footerRef.current) {
-      const h2 = footerRef.current.querySelector('.beta-footer-wordmark');
-      if (h2) gsap.to(h2, { letterSpacing: '-0.04em', duration: 0.45, ease: 'power3.out', overwrite: 'auto' });
-    }
-  };
-
   // GSAP Link Slide Micro-Interaction
   const handleLinkEnter = (e) => {
     gsap.to(e.currentTarget, { x: 8, color: '#F1F0E9', duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
@@ -261,7 +209,41 @@ export function BetaFooter({ onSelectSection }) {
         overflow: 'hidden'
       }}
     >
-      <div className="beta-container">
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          overflow: 'hidden'
+        }}
+      >
+        <HoloMosaic
+          color="#090b09"
+          metalColor="#ff551a"
+          spectrum="warm"
+          tileSize={1}
+          gap={0.08}
+          scatter={0.3}
+          tilt={0.35}
+          saturation={0.1}
+          intensity={1.25}
+          ripple={0.6}
+          glitter={0.85}
+          sheen={0.8}
+          grain={0.08}
+          speed={0.5}
+          fade={0.25}
+          opacity={0.26}
+          lightMode={false}
+          intro={true}
+          mouseInteraction={true}
+          flipOnClick={true}
+          dpr={typeof window !== 'undefined' && window.innerWidth <= 768 ? 1 : 1.25}
+        />
+      </div>
+      <div className="beta-container" style={{ position: 'relative', zIndex: 1 }}>
         {/* Clean Minimal Header: Wordmark + Quote on Left, Status + Email on Right */}
         <div
           style={{
@@ -293,56 +275,54 @@ export function BetaFooter({ onSelectSection }) {
               <span>ENGINEER BY TRAINING · PHOTOGRAPHER BY OBSESSION · BUILDER BY HABIT</span>
             </div>
 
-            <h2
-              className="beta-footer-wordmark"
-              onMouseLeave={handleWordmarkLeave}
+            <div
               style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(2.1rem, 4.8vw, 4.2rem)',
-                fontWeight: 800,
-                textTransform: 'uppercase',
-                letterSpacing: '-0.04em',
-                margin: '0 0 10px 0',
-                lineHeight: 0.92,
-                color: '#F1F0E9',
-                perspective: '600px',
-                cursor: 'default'
+                position: 'relative',
+                height: 'clamp(64px, 13vw, 150px)',
+                width: 'min(100%, 540px)',
+                margin: '0 0 14px 0'
               }}
             >
-              {WORDMARK_CHARS.map((item, idx) => (
-                <span
-                  key={idx}
-                  style={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom', paddingTop: '12px', marginTop: '-12px' }}
-                >
-                  <span
-                    ref={(el) => (charRefs.current[idx] = el)}
-                    className="beta-footer-char"
-                    onMouseEnter={() => handleWordmarkHover(idx)}
-                    style={{
-                      display: 'inline-block',
-                      willChange: 'transform',
-                      color: item.accent ? '#E65100' : '#F1F0E9'
-                    }}
-                  >
-                    {item.ch}
-                  </span>
-                </span>
-              ))}
-            </h2>
+              <TextPressure
+                text="ADHY.TECH"
+                textColor="#F1F0E9"
+                pressureColor="#ff551a"
+                flex={true}
+                alpha={false}
+                stroke={false}
+                width={true}
+                weight={true}
+                italic={true}
+                radius={0.5}
+                smoothing={0.5}
+                idle="wave"
+                idleSpeed={1}
+                clickRipple={true}
+                strokeColor="#ff0000"
+                strokeWidth={3}
+                minFontSize={28}
+              />
+            </div>
 
-            <p
+            <ScrambledText
+              effect="scramble"
+              radius={100}
+              duration={1.2}
+              speed={0.5}
+              scrambleChars=".:"
+              scrambleColor="#ff551a"
+              clickBurst
+              intro
               style={{
                 fontFamily: 'var(--font-display)',
                 fontSize: 'clamp(0.9rem, 1.2vw, 1.05rem)',
                 color: '#8E938E',
                 maxWidth: '500px',
-                margin: 0,
                 lineHeight: 1.45
               }}
             >
-              “Still a beginner in everything —{' '}
-              <span style={{ color: '#E65100' }}>building systems that outlive templates.”</span>
-            </p>
+              “Still a beginner in everything — building systems that outlive templates.”
+            </ScrambledText>
           </div>
 
           <div

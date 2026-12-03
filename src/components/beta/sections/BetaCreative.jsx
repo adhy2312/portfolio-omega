@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { FiCamera, FiPenTool, FiChevronLeft, FiChevronRight, FiMaximize2, FiVolume2, FiVolumeX, FiCheck } from 'react-icons/fi';
 import { BetaSectionHeading } from '../ui/BetaSectionHeading';
 import { ImageLightbox } from '../ui/ImageLightbox';
+import InfiniteSpiral from '../ui/InfiniteSpiral';
 import { useSanityQuery } from '../../../hooks/useSanityQuery';
 import { urlFor } from '../../../sanity';
 import {
@@ -156,6 +157,30 @@ export function BetaCreative({ embedded = false }) {
     return [...ik, ...uniqueSan];
   }, [sanityDesigns]);
 
+  const spiralItems = useMemo(() => {
+    const combined = [];
+    const maxLen = Math.max(photoItems.length, designItems.length);
+    for (let i = 0; i < maxLen && combined.length < 14; i += 1) {
+      if (photoItems[i]) {
+        combined.push({
+          id: `spiral-${photoItems[i].id}`,
+          src: photoItems[i].thumb || photoItems[i].src,
+          alt: photoItems[i].title,
+          label: photoItems[i].title
+        });
+      }
+      if (designItems[i] && combined.length < 14) {
+        combined.push({
+          id: `spiral-${designItems[i].id}`,
+          src: designItems[i].thumb || designItems[i].src,
+          alt: designItems[i].title,
+          label: designItems[i].title
+        });
+      }
+    }
+    return combined;
+  }, [photoItems, designItems]);
+
   const items = activeTab === 'photography' ? photoItems : designItems;
   const safeIndex = items.length > 0 ? Math.min(currentIndex, items.length - 1) : 0;
   const activeItem = items[safeIndex] || null;
@@ -195,6 +220,37 @@ export function BetaCreative({ embedded = false }) {
 
   const body = (
     <div>
+      {/* 0. InfiniteSpiral Visual Heading */}
+      {spiralItems.length > 0 && (
+        <div
+          style={{
+            height: 'clamp(360px, 62vw, 600px)',
+            position: 'relative',
+            overflow: 'hidden',
+            marginBottom: '28px',
+            borderRadius: '2px',
+            border: '1px solid var(--beta-surface-border)',
+            background: 'rgba(11, 12, 11, 0.28)'
+          }}
+        >
+          <InfiniteSpiral
+            items={spiralItems}
+            animationMode="all"
+            speed={0.55}
+            radius={170}
+            cardWidth={100}
+            cardHeight={100}
+            verticalSpacing={60}
+            perspective={1000}
+            cardRadius={10}
+            centerScale={1.2}
+            edgeBlur={6}
+            cardsPerTurn={7}
+            pauseOnHover
+          />
+        </div>
+      )}
+
       {/* 1. Etched Swiss Segmented Switcher (Camera Rangefinder vs Artboard Inspector) */}
       <div
         style={{

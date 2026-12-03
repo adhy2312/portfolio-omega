@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './BetaChannel.css';
 import { BetaNavbar } from './ui/BetaNavbar';
 import { BetaWireframeLoader } from './ui/BetaWireframeLoader';
+import TechText from './ui/TechText';
 import { BetaHero } from './sections/BetaHero';
 import { BetaFooter } from './sections/BetaFooter';
 
@@ -32,6 +33,7 @@ const SECTION_IDS = [
 ];
 
 function EditorialSection({ id, index, topic, titleWhite, titleOrange, paper = false, children }) {
+  const fullTitle = `${titleWhite} ${titleOrange}`.toUpperCase();
   return (
     <section
       id={id}
@@ -50,14 +52,31 @@ function EditorialSection({ id, index, topic, titleWhite, titleOrange, paper = f
             marginBottom: 'clamp(32px, 6vw, 72px)'
           }}
         >
-          <div>
-            <span className="beta-mono-label" style={{ display: 'block', marginBottom: '12px' }}>
+          <div style={{ width: '100%' }}>
+            <span className="beta-mono-label" style={{ display: 'block', marginBottom: '6px' }}>
               {`${index} // ${topic}`}
             </span>
-            <h2 className="beta-display-h1">
-              {titleWhite}{' '}
-              <span className="beta-accent-word">{titleOrange}</span>
-            </h2>
+            <h2 className="sr-only">{fullTitle}</h2>
+            <div style={{ width: '100%', height: 'clamp(76px, 11vw, 140px)', position: 'relative' }}>
+              <TechText
+                text={fullTitle}
+                fontFamily="Syne, sans-serif"
+                fontWeight={800}
+                fontSize={96}
+                letterSpacing={-0.04}
+                align="left"
+                color="currentColor"
+                accentColor="var(--beta-orange)"
+                reveal="letter"
+                dashLength={4}
+                dashGap={2}
+                specks={15}
+                intro="none"
+                introDuration={2}
+                clickKick
+                guides={false}
+              />
+            </div>
           </div>
         </div>
 
@@ -80,6 +99,7 @@ export default function BetaChannelExperience() {
 
   const rootRef = useRef(null);
   const progressBarRef = useRef(null);
+  const navSweepRef = useRef(null);
   const cursorDotRef = useRef(null);
   const cursorRingRef = useRef(null);
 
@@ -114,6 +134,27 @@ export default function BetaChannelExperience() {
 
     const el = document.getElementById(mapped);
     if (el) {
+      if (navSweepRef.current) {
+        gsap.fromTo(
+          navSweepRef.current,
+          { scaleX: 0, opacity: 1, transformOrigin: 'left center' },
+          {
+            scaleX: 1,
+            duration: 0.32,
+            ease: 'expo.out',
+            onComplete: () => {
+              if (!navSweepRef.current) return;
+              gsap.to(navSweepRef.current, {
+                scaleX: 0,
+                opacity: 0,
+                transformOrigin: 'right center',
+                duration: 0.28,
+                ease: 'power2.in'
+              });
+            }
+          }
+        );
+      }
       const top = el.getBoundingClientRect().top + window.scrollY - 76;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
@@ -269,20 +310,20 @@ export default function BetaChannelExperience() {
         });
       }
 
-      // 2. Section header reveals (transform-only on mobile for 60fps; 3D+blur on desktop)
+      // 2. Blur-to-sharp intro for every section header (lightweight single-shot on mobile, 3D+blur on desktop)
       gsap.utils.toArray('.ed-reveal-header').forEach((header) => {
         gsap.fromTo(
           header,
           isMobile
-            ? { y: 28, opacity: 0 }
+            ? { y: 24, filter: 'blur(7px)', opacity: 0 }
             : { y: 72, rotateX: 16, skewY: 3, filter: 'blur(16px)', opacity: 0, transformPerspective: 1000 },
           {
             y: 0,
             rotateX: 0,
             skewY: 0,
-            filter: 'none',
+            filter: 'blur(0px)',
             opacity: 1,
-            duration: isMobile ? 0.6 : 0.95,
+            duration: isMobile ? 0.55 : 0.9,
             force3D: true,
             ease: 'power3.out',
             clearProps: 'transform,opacity,filter',
@@ -293,6 +334,110 @@ export default function BetaChannelExperience() {
             }
           }
         );
+      });
+
+      // 2b. Blur-to-sharp intro for all inner headings (h2, h3, work titles)
+      ScrollTrigger.batch('.ed-section h2:not(.beta-display-h1), .ed-section h3, .ed-work-title', {
+        start: 'top 92%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.fromTo(
+            batch,
+            { y: 20, filter: isMobile ? 'blur(6px)' : 'blur(12px)', opacity: 0 },
+            {
+              y: 0,
+              filter: 'blur(0px)',
+              opacity: 1,
+              duration: isMobile ? 0.5 : 0.75,
+              stagger: 0.05,
+              force3D: true,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity,filter'
+            }
+          );
+        }
+      });
+
+      // 2c. Lightweight text-based GSAP: subtle tracking pull + optical scroll prominence + eyebrow decode + paragraph glide
+      gsap.utils.toArray('.ed-reveal-header .beta-display-h1').forEach((title) => {
+        gsap.fromTo(
+          title,
+          { letterSpacing: '0.01em' },
+          {
+            letterSpacing: '-0.035em',
+            duration: 0.75,
+            ease: 'power3.out',
+            clearProps: 'letterSpacing',
+            scrollTrigger: { trigger: title, start: 'top 90%', once: true }
+          }
+        );
+
+        if (!isMobile) {
+          gsap.fromTo(
+            title,
+            { scale: 0.98 },
+            {
+              scale: 1,
+              force3D: true,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: title,
+                start: 'top 85%',
+                end: 'top 35%',
+                scrub: 0.4
+              }
+            }
+          );
+        }
+      });
+
+      const DECODE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/';
+      gsap.utils.toArray('.ed-section .beta-mono-label').forEach((label) => {
+        const finalText = label.textContent || '';
+        if (!finalText.trim()) return;
+        const state = { p: 0 };
+        gsap.to(state, {
+          p: 1,
+          duration: 0.5,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: label, start: 'top 92%', once: true },
+          onUpdate: () => {
+            const revealed = Math.floor(state.p * finalText.length);
+            let out = '';
+            for (let i = 0; i < finalText.length; i++) {
+              const ch = finalText[i];
+              if (i < revealed || ch === ' ') {
+                out += ch;
+              } else {
+                out += DECODE_CHARS[(i * 7 + revealed) % DECODE_CHARS.length];
+              }
+            }
+            label.textContent = out;
+          },
+          onComplete: () => {
+            label.textContent = finalText;
+          }
+        });
+      });
+
+      ScrollTrigger.batch('.ed-section p:not(.ed-about-para)', {
+        start: 'top 94%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.fromTo(
+            batch,
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              stagger: 0.04,
+              force3D: true,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity'
+            }
+          );
+        }
       });
 
       // Desktop-only heavy scrubbed 3D depth & velocity FX (keeps mobile 60fps with zero hang)
@@ -411,6 +556,7 @@ export default function BetaChannelExperience() {
       <div className="ed-film-grain" aria-hidden="true" />
       <div className="ed-ambient-blur" aria-hidden="true" />
       <div ref={progressBarRef} className="ed-scroll-progress" aria-hidden="true" />
+      <div ref={navSweepRef} className="ed-nav-sweep" aria-hidden="true" />
       <div ref={cursorDotRef} className="ed-cursor-dot" aria-hidden="true" />
       <div ref={cursorRingRef} className="ed-cursor-ring" aria-hidden="true" />
 
@@ -421,7 +567,7 @@ export default function BetaChannelExperience() {
       />
 
       <main>
-        <BetaHero onOpenSection={scrollToSection} />
+        <BetaHero onOpenSection={scrollToSection} isLightMode={isLightMode} />
 
         <EditorialSection
           id="about"

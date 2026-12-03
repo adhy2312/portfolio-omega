@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BetaSectionHeading } from '../ui/BetaSectionHeading';
+import ScrambledText from '../ui/ScrambledText';
 import { useSanityQuery } from '../../../hooks/useSanityQuery';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -200,9 +201,19 @@ export function BetaTimeline({ embedded = false }) {
                 {item.title}
               </h3>
 
-              <p style={{ fontSize: '0.88rem', color: 'var(--beta-text-dim)', lineHeight: 1.6, margin: 0 }}>
+              <ScrambledText
+                effect="scramble"
+                radius={100}
+                duration={1.2}
+                speed={0.5}
+                scrambleChars=".:"
+                scrambleColor="var(--beta-orange)"
+                clickBurst
+                intro
+                style={{ fontSize: '0.88rem', color: 'var(--beta-text-dim)', lineHeight: 1.6 }}
+              >
                 {item.description}
-              </p>
+              </ScrambledText>
 
               {item.memory && (
                 <div
@@ -281,9 +292,19 @@ export function BetaTimeline({ embedded = false }) {
               Still Building — Next Milestones Loading...
             </h3>
 
-            <p style={{ fontSize: '0.88rem', color: 'var(--beta-text-dim)', lineHeight: 1.6, margin: 0 }}>
+            <ScrambledText
+              effect="scramble"
+              radius={100}
+              duration={1.2}
+              speed={0.5}
+              scrambleChars=".:"
+              scrambleColor="var(--beta-orange)"
+              clickBurst
+              intro
+              style={{ fontSize: '0.88rem', color: 'var(--beta-text-dim)', lineHeight: 1.6 }}
+            >
               Advancing ECE hardware &amp; distributed AI systems, leading campus media at MBCET Senate, scaling Finance Club initiatives, and shipping what comes next.
-            </p>
+            </ScrambledText>
           </div>
         </div>
       </div>

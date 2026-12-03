@@ -79,6 +79,12 @@ const defaultQuotes = [
     quote: 'Adhithya is a member of our FRAMES – MBCET Photography Club and deserves special appreciation for his outstanding work during the coverage of institutional events. His sharp compositions, mastery of lighting, and ability to capture the moment were top-notch. Add to that his reliability, and you have someone every team would want behind the camera.',
     stars: 5,
   },
+  {
+    name: 'Krishna Prasanth',
+    designation: 'ML Engineer, Quantiphi',
+    quote: 'Adhithya is someone who genuinely enjoys what he does and brings positive energy to the team. His willingness to take up any responsibility and ability to make high-pressure situations feel easier make him truly dependable.',
+    stars: 5,
+  },
 ];
 
 const Testimonials = () => {

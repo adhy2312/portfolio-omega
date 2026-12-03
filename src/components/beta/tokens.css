@@ -1,0 +1,78 @@
+/* ══════════════════════════════════════════════════════════════════
+   BETA CHANNEL DESIGN SYSTEM TOKENS
+   Inspired by Swiss editorial minimalism & decocode.cz
+   ══════════════════════════════════════════════════════════════════ */
+
+/* @font-face rules for '/fonts/*.woff2' are registered at runtime in
+   BetaChannelExperience.jsx so CRA/webpack builds cleanly even before
+   licensed .woff2 files are placed into public/fonts/. */
+
+:root {
+  /* Core Colors — High-Contrast Editorial Palette */
+  --beta-ink: #0b0c0b;
+  --beta-surface: #141614;
+  --beta-surface-raised: #1d201d;
+  --beta-surface-card: #161816;
+  --beta-surface-border: rgba(244, 242, 235, 0.12);
+  --beta-surface-border-strong: rgba(244, 242, 235, 0.24);
+  --beta-paper: #F1F0E9;
+  --beta-paper-dark: #e2dfd2;
+  --beta-paper-ink: #101210;
+  --beta-paper-muted: #4a4f4a;
+  --beta-sage: #A4B49B;
+  --beta-neon: #C4FF00;
+  --beta-orange: #FF551A;
+  --beta-orange-bright: #FF7038;
+  --beta-terracotta: #D84315;
+  --beta-muted-accent: #C4A47A;
+  
+  /* Text Colors */
+  --beta-text: #F4F2EB;
+  --beta-text-dim: #C8CBC8;
+  --beta-text-muted: #939893;
+
+  /* Three-Font Editorial System:
+     1. Pillar Regular (Syne 800 fallback) — Identity & heavy bold headlines
+     2. Akkordeon (Space Grotesk / DM Sans) — Reading & project descriptions
+     3. Octo Squares (Fira Code) — Tiny technical annotations & emphasis */
+  --font-display: 'Pillar Regular', 'Syne', 'Bodoni Moda', sans-serif;
+  --font-body: 'Akkordeon', 'Space Grotesk', 'DM Sans', -apple-system, sans-serif;
+  --font-accent: 'Octo Squares', 'Fira Code', monospace;
+
+  /* Spacing Scale */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Layout */
+  --beta-max-width: 1480px;
+  --beta-container-padding: clamp(1.35rem, 4.5vw, 3.5rem);
+
+  /* Transitions */
+  --beta-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --beta-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --beta-duration-fast: 160ms;
+  --beta-duration-normal: 260ms;
+  --beta-duration-slow: 420ms;
+}
+
+/* Light Theme Variables */
+.beta-theme-light {
+  --beta-ink: #F5F3EC;
+  --beta-surface: #EAE6DA;
+  --beta-surface-raised: #DFDAD0;
+  --beta-surface-card: #FFFFFF;
+  --beta-surface-border: rgba(16, 18, 16, 0.16);
+  --beta-surface-border-strong: rgba(16, 18, 16, 0.30);
+  --beta-text: #0E100E;
+  --beta-text-dim: #242824;
+  --beta-text-muted: #454A45;
+  --beta-orange: #C93B00;
+  --beta-orange-bright: #D84315;
+  --beta-neon: #2E4400;
+}

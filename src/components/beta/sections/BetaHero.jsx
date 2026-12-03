@@ -16,34 +16,21 @@ const MARQUEE_TOKENS = [
   'TRIVANDRUM, IN'
 ];
 
-// Smooth 4-segment cubic Bezier shapes (all normalized with identical C-command structure for silky GSAP morphing)
-const ELEGANT_SHAPES = [
-  // Smooth Circle
-  'M50,8 C73,8 92,27 92,50 C92,73 73,92 50,92 C27,92 8,73 8,50 C8,27 27,8 50,8 Z',
-  // Sleek 4-Point Astroid Star (curved inward)
-  'M50,6 C54,36 64,46 94,50 C64,54 54,64 50,94 C46,64 36,54 6,50 C36,46 46,36 50,6 Z',
-  // Organic 4-Petal Rosette
-  'M50,18 C68,4 96,32 82,50 C96,68 68,96 50,82 C32,96 4,68 18,50 C4,32 32,4 50,18 Z',
-  // Curved Squircle / Pill
-  'M50,10 C84,10 90,16 90,50 C90,84 84,90 50,90 C16,90 10,84 10,50 C10,16 16,10 50,10 Z',
-  // Orbital Leaf / Marquise
-  'M50,6 C78,24 84,38 92,50 C84,62 78,76 50,94 C22,76 16,62 8,50 C16,38 22,24 50,6 Z'
+// Sleek monochrome architectural shapes (4-segment cubic Bezier, identical command count)
+const ARCHITECTURAL_SHAPES = [
+  // Minimal Circle
+  'M50,14 C70,14 86,30 86,50 C86,70 70,86 50,86 C30,86 14,70 14,50 C14,30 30,14 50,14 Z',
+  // Minimal Rounded Square
+  'M18,18 C40,18 60,18 82,18 C82,40 82,60 82,82 C60,82 40,82 18,82 C18,60 18,40 18,18 Z',
+  // Minimal Vertical Pill
+  'M34,10 C50,10 50,10 66,10 C66,38 66,62 66,90 C50,90 50,90 34,90 C34,62 34,38 34,10 Z',
+  // Minimal Horizontal Bar
+  'M10,34 C38,34 62,34 90,34 C90,50 90,50 90,66 C62,66 38,66 10,66 C10,50 10,50 10,34 Z'
 ];
 
-// Target expanded sleek ring (identical 4-segment cubic Bezier structure)
-const TARGET_BEZIER_RING =
-  'M50,4 C75,4 96,25 96,50 C96,75 75,96 50,96 C25,96 4,75 4,50 C4,25 25,4 50,4 Z';
-
-// Curated high-fashion multicolor palette
-const SHAPE_PALETTE = [
-  '#FF551A', // Electric Orange
-  '#F4F2EB', // Editorial Ivory
-  '#38BDF8', // Sky Cyan
-  '#C4FF00', // Acid Lime
-  '#FB7185', // Coral Rose
-  '#FACC15', // Warm Gold
-  '#A78BFA'  // Soft Violet
-];
+// Stretched wide glyph-block silhouette the shapes morph into as they become letters
+const STRETCHED_GLYPH =
+  'M12,12 C40,12 60,12 88,12 C88,40 88,60 88,88 C60,88 40,88 12,88 C12,60 12,40 12,12 Z';
 
 export function BetaHero({ onOpenSection }) {
   const { data: heroData } = useSanityQuery('*[_type == "hero"][0]');
@@ -52,6 +39,7 @@ export function BetaHero({ onOpenSection }) {
   const heroRef = useRef(null);
   const line1Ref = useRef(null);
   const line2Ref = useRef(null);
+  const ruleRef = useRef(null);
   const marqueeRef = useRef(null);
   const marqueeTweenRef = useRef(null);
 
@@ -78,157 +66,118 @@ export function BetaHero({ onOpenSection }) {
     if (prefersReduced) return;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-    let onBootMorph;
+    let onBootReveal;
 
     const ctx = gsap.context(() => {
-      // Initial state: letters hidden, dual-layer Bezier shapes ready
       gsap.set('.ed-hero-char', {
-        scaleX: 0.35,
-        scaleY: 1.5,
+        scaleX: 1.48,
+        scaleY: 0.42,
         opacity: 0,
         transformOrigin: 'center center'
       });
       gsap.set('.ed-morph-shape', {
-        scale: 0,
-        y: (i) => (i % 2 === 0 ? -24 : 24),
-        rotation: (i) => (i % 2 === 0 ? -90 : 90),
-        opacity: 0,
-        transformOrigin: 'center center'
-      });
-      gsap.set('.ed-morph-orbit', {
         scale: 0.4,
-        rotation: (i) => (i % 2 === 0 ? 120 : -120),
         opacity: 0,
         transformOrigin: 'center center'
       });
-      gsap.set('.ed-morph-path', {
-        strokeDasharray: 320,
-        strokeDashoffset: 320
-      });
-      gsap.set('.ed-hero-meta', { y: 20, opacity: 0 });
+      gsap.set('.ed-hero-meta', { y: 18, opacity: 0 });
+      if (ruleRef.current) {
+        gsap.set(ruleRef.current, { scaleX: 0, transformOrigin: 'left center' });
+      }
 
-      const playShapeMorph = () => {
-        const tl = gsap.timeline({ delay: 0.08 });
+      const playEditorialReveal = () => {
+        const tl = gsap.timeline({ delay: 0.06 });
 
-        // Phase 1: Dual-layer Bezier shapes glide in & draw their strokes
-        tl.to('.ed-morph-shape', {
-          scale: 1,
-          y: 0,
-          rotation: 0,
-          opacity: 1,
-          duration: 0.55,
-          stagger: { each: 0.036, from: 'center' },
-          force3D: true,
-          ease: 'back.out(1.7)'
-        })
-          .to(
-            '.ed-morph-orbit',
-            {
-              scale: 1.15,
-              rotation: 0,
-              opacity: 0.75,
-              duration: 0.65,
-              stagger: { each: 0.036, from: 'center' },
-              force3D: true,
-              ease: 'power3.out'
-            },
-            0.04
-          )
-          .to(
-            '.ed-morph-path',
-            {
-              strokeDashoffset: 0,
-              duration: 0.52,
-              stagger: { each: 0.03, from: 'center' },
-              ease: 'power2.out'
-            },
-            0.05
-          );
+        if (ruleRef.current) {
+          tl.to(ruleRef.current, {
+            scaleX: 1,
+            duration: 0.9,
+            ease: 'expo.inOut'
+          });
+        }
 
-        // Phase 2: Smooth cubic Bezier morph into sleek expanded rings + counter-rotation
+        // 1. Monochrome shapes appear cleanly
+        tl.to(
+          '.ed-morph-shape',
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.36,
+            stagger: 0.022,
+            force3D: true,
+            ease: 'power3.out'
+          },
+          0.05
+        );
+
+        // 2. Shapes stretch & morph their SVG path geometry into wide glyph silhouettes
         const shapePaths = gsap.utils.toArray('.ed-morph-path');
         shapePaths.forEach((pathEl, idx) => {
           tl.to(
             pathEl,
             {
-              attr: { d: TARGET_BEZIER_RING, 'stroke-width': 1.2 },
-              duration: 0.48,
+              attr: { d: STRETCHED_GLYPH },
+              duration: 0.34,
               ease: 'power3.inOut'
             },
-            0.46 + idx * 0.028
+            0.28 + idx * 0.022
           );
         });
 
         tl.to(
-          '.ed-morph-orbit',
-          {
-            scale: 1.75,
-            rotation: (i) => (i % 2 === 0 ? -90 : 90),
-            opacity: 0,
-            duration: 0.45,
-            stagger: { each: 0.028, from: 'start' },
-            force3D: true,
-            ease: 'power2.in'
-          },
-          0.62
-        ).to(
           '.ed-morph-shape',
           {
-            scale: 1.5,
+            scaleX: 1.48,
+            scaleY: 0.42,
             opacity: 0,
-            duration: 0.38,
-            stagger: { each: 0.028, from: 'start' },
+            duration: 0.32,
+            stagger: 0.022,
             force3D: true,
-            ease: 'power2.in'
+            ease: 'power3.inOut'
           },
-          0.68
+          0.36
         );
 
-        // Phase 3: Letters emerge seamlessly from the morphed shapes
+        // 3. Letters inherit the exact stretched state & snap smoothly into normal proportions
         tl.to(
           '.ed-hero-char',
           {
             scaleX: 1,
             scaleY: 1,
             opacity: 1,
-            duration: 0.85,
-            stagger: { each: 0.035, from: 'start' },
+            duration: isMobile ? 0.58 : 0.72,
+            stagger: isMobile ? 0.02 : 0.024,
             force3D: true,
-            ease: 'elastic.out(1, 0.58)',
+            ease: 'expo.out',
             clearProps: 'transform,opacity'
           },
-          0.74
-        );
-
-        tl.to(
+          0.44
+        ).to(
           '.ed-hero-meta',
           {
             y: 0,
             opacity: 1,
-            duration: 0.75,
-            stagger: 0.08,
+            duration: 0.65,
+            stagger: 0.07,
             ease: 'power3.out',
             clearProps: 'transform,opacity'
           },
-          0.95
+          0.62
         );
       };
 
       if (window.__adhyBooted) {
-        playShapeMorph();
+        playEditorialReveal();
       } else {
-        onBootMorph = playShapeMorph;
-        window.addEventListener('system-boot', onBootMorph, { once: true });
+        onBootReveal = playEditorialReveal;
+        window.addEventListener('system-boot', onBootReveal, { once: true });
       }
 
-      // Scroll-scrubbed kinetic 3D split (desktop only for mobile 60fps)
+      // Scroll-scrubbed kinetic horizontal split (desktop only for mobile 60fps)
       if (!isMobile && line1Ref.current && line2Ref.current) {
         gsap.to(line1Ref.current, {
-          xPercent: -8,
-          rotateX: 12,
-          letterSpacing: '0.02em',
-          filter: 'blur(4px)',
-          opacity: 0.4,
+          xPercent: -6,
+          opacity: 0.45,
           ease: 'none',
           scrollTrigger: {
             trigger: heroRef.current,
@@ -239,11 +188,8 @@ export function BetaHero({ onOpenSection }) {
         });
 
         gsap.to(line2Ref.current, {
-          xPercent: 8,
-          rotateX: -12,
-          letterSpacing: '0.02em',
-          filter: 'blur(4px)',
-          opacity: 0.4,
+          xPercent: 6,
+          opacity: 0.45,
           ease: 'none',
           scrollTrigger: {
             trigger: heroRef.current,
@@ -259,7 +205,7 @@ export function BetaHero({ onOpenSection }) {
         const tween = gsap.to(marqueeRef.current, {
           xPercent: -50,
           repeat: -1,
-          duration: 22,
+          duration: 24,
           ease: 'none'
         });
         marqueeTweenRef.current = tween;
@@ -277,66 +223,33 @@ export function BetaHero({ onOpenSection }) {
     }, heroRef);
 
     return () => {
-      if (onBootMorph) window.removeEventListener('system-boot', onBootMorph);
+      if (onBootReveal) window.removeEventListener('system-boot', onBootReveal);
       ctx.revert();
     };
   }, []);
 
   const handleCharEnter = (e) => {
-    const target = e.currentTarget;
-    const slots = Array.from(target.closest('.ed-hero-line-wrap')?.querySelectorAll('.ed-hero-char') || []);
-    const idx = slots.indexOf(target);
-
-    slots.forEach((el, i) => {
-      const dist = Math.abs(i - idx);
-      if (dist === 0) {
-        gsap.to(el, {
-          y: -16,
-          scale: 1.12,
-          rotateZ: -4,
-          duration: 0.28,
-          ease: 'back.out(2.2)',
-          overwrite: 'auto'
-        });
-      } else if (dist === 1) {
-        gsap.to(el, {
-          y: -8,
-          scale: 1.04,
-          rotateZ: i < idx ? -2 : 2,
-          duration: 0.3,
-          ease: 'power3.out',
-          overwrite: 'auto'
-        });
-      } else if (dist === 2) {
-        gsap.to(el, {
-          y: -3,
-          duration: 0.32,
-          ease: 'power2.out',
-          overwrite: 'auto'
-        });
-      }
-    });
-  };
-
-  const handleCharLeave = (e) => {
-    const slots = Array.from(e.currentTarget.closest('.ed-hero-line-wrap')?.querySelectorAll('.ed-hero-char') || []);
-    gsap.to(slots, {
-      y: 0,
-      scale: 1,
-      rotateZ: 0,
-      duration: 0.6,
-      ease: 'elastic.out(1, 0.42)',
+    gsap.to(e.currentTarget, {
+      y: -6,
+      duration: 0.22,
+      ease: 'power2.out',
       overwrite: 'auto'
     });
   };
 
-  const renderMorphWord = (word, accent = false, keyPrefix = 'w') =>
-    word.split('').map((ch, idx) => {
-      const shapeD = ELEGANT_SHAPES[idx % ELEGANT_SHAPES.length];
-      const paletteOffset = accent ? 3 : 0;
-      const shapeColor = SHAPE_PALETTE[(idx + paletteOffset) % SHAPE_PALETTE.length];
-      const orbitColor = SHAPE_PALETTE[(idx + paletteOffset + 2) % SHAPE_PALETTE.length];
+  const handleCharLeave = (e) => {
+    gsap.to(e.currentTarget, {
+      y: 0,
+      duration: 0.35,
+      ease: 'power3.out',
+      overwrite: 'auto'
+    });
+  };
 
+  const renderEditorialWord = (word, accent = false, keyPrefix = 'w') =>
+    word.split('').map((ch, idx) => {
+      const shapeD = ARCHITECTURAL_SHAPES[idx % ARCHITECTURAL_SHAPES.length];
+      const shapeColor = accent ? 'var(--beta-orange)' : 'var(--beta-text)';
       return (
         <span
           key={`${keyPrefix}-${idx}`}
@@ -355,32 +268,19 @@ export function BetaHero({ onOpenSection }) {
                 position: 'absolute',
                 left: '50%',
                 top: '50%',
-                width: '0.86em',
-                height: '0.86em',
+                width: '0.68em',
+                height: '0.68em',
                 transform: 'translate(-50%, -50%)',
                 pointerEvents: 'none',
-                zIndex: 3,
-                overflow: 'visible'
+                zIndex: 3
               }}
             >
-              <circle
-                className="ed-morph-orbit"
-                cx="50"
-                cy="50"
-                r="46"
-                fill="none"
-                stroke={orbitColor}
-                strokeWidth="1.6"
-                strokeDasharray="16 12"
-                strokeLinecap="round"
-              />
               <path
                 className="ed-morph-path"
                 d={shapeD}
                 fill="none"
                 stroke={shapeColor}
-                strokeWidth="3.2"
-                strokeLinecap="round"
+                strokeWidth="5"
                 strokeLinejoin="round"
               />
             </svg>
@@ -431,24 +331,23 @@ export function BetaHero({ onOpenSection }) {
             <span className="beta-mono-dim">TRIVANDRUM, IN · B.TECH ECE 2024–2028</span>
           </div>
 
-          {/* Strictly 2-Line Massive Heavy Bold Name with GSAP Geometric Shape-to-Text Morph */}
+          {/* Strictly 2-Line Massive Heavy Bold Name with Masked Editorial Reveal */}
           <div className="ed-hero-name-wrap">
             <h1 className="beta-display-hero" aria-label={name}>
               <span
                 ref={line1Ref}
-                className="ed-hero-line-wrap"
                 style={{
                   display: 'block',
                   whiteSpace: 'nowrap',
-                  overflow: 'visible',
+                  overflow: 'hidden',
                   paddingBottom: '0.06em'
                 }}
               >
-                {renderMorphWord(firstName, false, 'f')}
+                {renderEditorialWord(firstName, false, 'f')}
               </span>
               <span
                 ref={line2Ref}
-                className="beta-accent-word ed-hero-line-wrap"
+                className="beta-accent-word"
                 style={{
                   display: 'block',
                   whiteSpace: 'nowrap',
@@ -456,9 +355,19 @@ export function BetaHero({ onOpenSection }) {
                   paddingBottom: '0.06em'
                 }}
               >
-                {renderMorphWord(restName, true, 'r')}
+                {renderEditorialWord(restName, true, 'r')}
               </span>
             </h1>
+            <div
+              ref={ruleRef}
+              aria-hidden="true"
+              style={{
+                height: '1px',
+                background: 'var(--beta-orange)',
+                marginTop: 'clamp(10px, 1.8vw, 18px)',
+                opacity: 0.65
+              }}
+            />
           </div>
 
           {/* Tiny Asymmetric Introduction & Editorial Links */}
@@ -469,8 +378,7 @@ export function BetaHero({ onOpenSection }) {
               gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
               gap: 'clamp(20px, 4vw, 48px)',
               alignItems: 'end',
-              borderTop: '1px solid var(--beta-surface-border)',
-              paddingTop: '22px'
+              paddingTop: '8px'
             }}
           >
             <div>
@@ -510,11 +418,11 @@ export function BetaHero({ onOpenSection }) {
                   onClick={() => onOpenSection && onOpenSection('works')}
                   onMouseEnter={(e) => {
                     const icon = e.currentTarget.querySelector('svg');
-                    if (icon) gsap.to(icon, { x: 4, y: 4, duration: 0.25, ease: 'back.out(2)' });
+                    if (icon) gsap.to(icon, { x: 4, y: 4, duration: 0.22, ease: 'power2.out' });
                   }}
                   onMouseLeave={(e) => {
                     const icon = e.currentTarget.querySelector('svg');
-                    if (icon) gsap.to(icon, { x: 0, y: 0, duration: 0.4, ease: 'elastic.out(1, 0.5)' });
+                    if (icon) gsap.to(icon, { x: 0, y: 0, duration: 0.3, ease: 'power3.out' });
                   }}
                   style={{
                     background: 'none',
@@ -542,11 +450,11 @@ export function BetaHero({ onOpenSection }) {
                   onClick={() => onOpenSection && onOpenSection('contact')}
                   onMouseEnter={(e) => {
                     const icon = e.currentTarget.querySelector('svg');
-                    if (icon) gsap.to(icon, { x: 6, duration: 0.25, ease: 'back.out(2)' });
+                    if (icon) gsap.to(icon, { x: 5, duration: 0.22, ease: 'power2.out' });
                   }}
                   onMouseLeave={(e) => {
                     const icon = e.currentTarget.querySelector('svg');
-                    if (icon) gsap.to(icon, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.5)' });
+                    if (icon) gsap.to(icon, { x: 0, duration: 0.3, ease: 'power3.out' });
                   }}
                   style={{
                     background: 'none',
